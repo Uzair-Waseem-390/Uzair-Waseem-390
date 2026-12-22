@@ -18,13 +18,15 @@
 &nbsp;
 [![Email](https://img.shields.io/badge/Email-%23EA4335?style=for-the-badge&amp;logo=gmail&amp;logoColor=white)](mailto:uzairwaseem390@gmail.com)
 &nbsp;
-[![Portfolio](https://img.shields.io/badge/Portfolio-%232EA44F?style=for-the-badge&amp;logo=vercel&amp;logoColor=white)](https://github.com/Uzair-Waseem-390)
+[![Portfolio](https://img.shields.io/badge/Portfolio-%232EA44F?style=for-the-badge&amp;logo=vercel&amp;logoColor=white)](https://uzair-waseem.vercel.app/)
 &nbsp;
 [![Pakistan](https://img.shields.io/badge/%F0%9F%87%B5%F0%9F%87%B0%20Pakistan-white?style=for-the-badge)](https://github.com/Uzair-Waseem-390)
 &nbsp;
 [![Open to Work](https://img.shields.io/badge/Open%20to%20Work-%232EA44F?style=for-the-badge&amp;logo=checkmarx&amp;logoColor=white)](https://github.com/Uzair-Waseem-390)
 
 <br/>
+
+**500+ automated tests · GitHub Actions CI · Django &amp; FastAPI · Redis · Celery · PostgreSQL · Docker**
 
 <img src="https://komarev.com/ghpvc/?username=Uzair-Waseem-390&amp;color=0a0a0a&amp;style=flat-square&amp;label=Profile+Views" alt="Profile Views" />
 
@@ -54,7 +56,7 @@
 
 I design and build backend infrastructure that scales from async task pipelines to multi tenant SaaS platforms to AI agent systems that replace entire manual workflows.
 
-My work sits at the intersection of **distributed systems**, **AI automation**, and **real world product engineering**. I care less about demo ready and more about production ready: FIFO accurate ledgers, token revocable auth, and rate limiters that survive a spike, not just a screenshot.
+My work sits at the intersection of **distributed systems**, **AI automation**, and **real world product engineering**. I care less about demo ready and more about production ready: FIFO accurate ledgers, token revocable auth, and tested code, not just a screenshot.
 
 As Technical Team Lead at **GazaBridge**, I've grown beyond writing backend code, I now own the full site end to end, lead a team of engineers, and run the platform's social media presence. I still ship code daily, but the job now is also about setting direction, reviewing my team's work, and making sure the product and the brand move together.
 
@@ -75,7 +77,7 @@ As Technical Team Lead at **GazaBridge**, I've grown beyond writing backend code
 
 <br/><br/>
 
-<img src="https://skillicons.dev/icons?i=postgres,redis,docker,github&amp;theme=light&amp;perline=8" alt="Infra" />
+<img src="https://skillicons.dev/icons?i=postgres,redis,docker,github,githubactions&amp;theme=light&amp;perline=8" alt="Infra" />
 
 <br/><br/>
 
@@ -83,6 +85,8 @@ As Technical Team Lead at **GazaBridge**, I've grown beyond writing backend code
 
 <br/><br/>
 
+<img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&amp;logo=pytest&amp;logoColor=white" height="32"/>
+&nbsp;
 <img src="https://img.shields.io/badge/Celery-37814A?style=flat-square&amp;logo=celery&amp;logoColor=white" height="32"/>
 &nbsp;
 <img src="https://img.shields.io/badge/Django%20Channels-092E20?style=flat-square&amp;logo=django&amp;logoColor=white" height="32"/>
@@ -132,25 +136,26 @@ As Technical Team Lead at **GazaBridge**, I've grown beyond writing backend code
 
 **Architecture highlights:**
 - 💬 **Real time WebSocket chat** (group + 1:1) via **Django Channels** + `channels_redis`
-- 🔑 **Google OAuth2** login alongside a custom JWT scheme with **manual Redis based refresh token rotation**
-- 🗂️ **Isolated Redis partitions** — broker · API cache · rate limiter · token blacklist, never one flat pool
+- 🔑 **Google OAuth2** login alongside a custom JWT scheme with **one-time Redis refresh-token rotation and a fail-closed blacklist** ([article](articles/one-time-refresh-tokens-fail-closed.md))
+- 🗂️ **Redis workload separation** — broker · API cache · auth tokens · rate limiter, split by key prefix with a configurable DB index per workload ([article](articles/redis-workload-separation.md))
 - ⚡ **Celery** async pipeline — email flows without blocking the request cycle
-- 🛡️ Custom **sliding window rate limiter** (100 req/min auth · 20 req/min anon)
+- 🛡️ Custom **sliding-window rate limiter** middleware with trusted-proxy handling ([article](articles/sliding-window-rate-limiter.md))
 - 🔒 **IP spoofing prevention** — trusted proxy validation via `X Forwarded For`
 - 🐘 **Supabase PostgreSQL** via PgBouncer connection pooler (port 6543)
 - 📖 Auto generated **OpenAPI 3.0** docs via `drf spectacular`
+- ✅ **140+ automated tests** across auth, chat, password reset and users
 - 🧩 **10 backend modules:** users · auth · chat · posts · courses · live sessions · resources · notifications · admin · forget password
 
 </td>
 <td width="45%" valign="top">
 
-**Redis partition map:**
+**Redis layout** (key prefix always, DB index per workload via env vars):
 ```
-Redis  localhost:6379
-├── DB 0  →  Celery broker + result backend
-├── DB 1  →  Django API cache (paginated views)
-└── DB 2  →  Rate-limiter (sliding window)
-             + JWT token blacklist
+REDIS_BROKER_DB      → Celery broker + results, Channels layer
+REDIS_CACHE_DB       → django_cache:*  API cache
+                       auth:*          refresh store + blacklist
+REDIS_RATE_LIMIT_DB  → rl:user:* / rl:ip:*  counters
+(all default to 0 for single-DB hosted Redis)
 ```
 
 **Backend module layout:**
@@ -194,13 +199,14 @@ backend/
 **The system:** A Django DRF backend with a disciplined **selectors/services layer** per app (no fat views), built for a real Pakistani wholesale/retail operation with local payment methods.
 
 **Architecture highlights:**
-- 📊 **FIFO ledger** tracking real inventory costing across purchases and returns — genuine accounting correctness under concurrent activity
+- 📊 **FIFO ledger** tracking real inventory costing across purchases and returns — row-locked batch consumption so concurrent confirmations can't double-spend stock
 - 🧱 **Layered architecture** per app: `selectors.py` (reads) → `services.py` (mutations) → `serializers.py` → `views.py`
 - 🔑 **Custom email as primary key** user model with role derived permissions
 - 🧾 **WeasyPrint generated PDF invoices** with auto bill numbering (`BILL-2026-0001`)
 - 💳 **JazzCash / Easypaisa** local payment method support
 - ♻️ Soft delete + full audit trail (`created_by` / `updated_by` / `deleted_by`) via a shared `AuditMixin`
-- 🧩 **8 backend modules:** users · purchases · rates · billing · cash_flow · ledger · reports · data_entry
+- ✅ **500+ automated tests** and a **GitHub Actions** pipeline that runs them on PostgreSQL ([![CI](https://github.com/Uzair-Waseem-390/AlphaPK/actions/workflows/ci.yml/badge.svg)](https://github.com/Uzair-Waseem-390/AlphaPK/actions)) — see the [FIFO article](articles/fifo-inventory-costing.md)
+- 🧩 **19 Django apps**, including: users · purchases · rates · billing · cash_flow · ledger · reports · data_entry
 
 </td>
 <td width="45%" valign="top">
@@ -217,7 +223,7 @@ batch first — accurate COGS
 snapshotted at confirmation
 ```
 
-**Backend module layout:**
+**Backend layout (core apps):**
 ```
 backend/
  ├── users/         email(PK) auth
@@ -309,12 +315,12 @@ Raw Material Purchase
 
 **The problem:** Job hunting is manual, slow, and completely unscalable as a human.
 
-**The system:** A fully automated AI pipeline, scrapes listings, parses resumes, scores compatibility, surfaces only what matches. Runs on schedule while you're offline.
+**The system:** An automated AI pipeline: scrapes listings, parses resumes, scores compatibility and surfaces only what matches. Runs in background Celery workers, not in the request.
 
 ```
 Resume Upload
       ↓
-Celery Beat Scheduler (Redis)
+Chained Celery tasks (Redis)
       ↓
 AI Compatibility Scorer
       ↓
@@ -323,10 +329,10 @@ Filtered Job Feed + Email
 
 - Async pipeline via **Celery + Redis**
 - Resume parsing + job match scoring
-- Celery Beat scheduled scraping every 24h
+- Chained scrape → analyze → email tasks with 24h run guards (no Beat needed) — [article](articles/celery-pipelines-pathweaver.md)
 - SaaS ready architecture
 
-**Stack:** `Django` · `React` · `Celery Beat` · `Redis` · `PostgreSQL` · `AI`
+**Stack:** `Django` · `React` · `Celery` · `Redis` · `PostgreSQL` · `AI`
 
 [![View Repo](https://img.shields.io/badge/View%20Repo-%230A0A0A?style=for-the-badge&amp;logo=github&amp;logoColor=white)](https://github.com/Uzair-Waseem-390/PathWeaver)
 
@@ -371,7 +377,7 @@ Business Requirements (text)
 
 **The problem:** Most devs design schemas by guessing. Ambiguous requirements → schema rewrites → wasted sprints.
 
-**The system:** Asks first. Generates second. A conversational AI agent with a clarification loop before any output, structured outputs, no hallucinations.
+**The system:** Asks first. Generates second. A conversational AI agent with a clarification loop before any output, validated structured outputs.
 
 ```
 User Describes Data Model
@@ -384,11 +390,12 @@ Production Ready Schema
 ```
 
 - Dynamic clarification before output
-- Structured output via OpenAI SDK
-- Prompt optimized for accuracy
+- Structured output via the OpenAI Agents SDK (Gemini endpoint)
+- Approval gates, version history and rollback; SQL export for PostgreSQL, MySQL, SQLite
+- **86 pytest tests**, Dockerfile + Compose, GitHub Actions CI
 - FastAPI + React interface
 
-**Stack:** `FastAPI` · `React` · `OpenAI SDK`
+**Stack:** `FastAPI` · `SQLAlchemy` · `React` · `OpenAI Agents SDK` · `Docker` · `pytest`
 
 [![View Repo](https://img.shields.io/badge/View%20Repo-%230A0A0A?style=for-the-badge&amp;logo=github&amp;logoColor=white)](https://github.com/Uzair-Waseem-390/Datavo)
 
@@ -449,10 +456,9 @@ Multi-Branch School Network
 │  Data Modeling     │  Schema first, migration safe, query optimized   │
 │  Financial Logic   │  FIFO costing, audit trails, no silent drift     │
 │  Multi tenancy     │  Isolated from row 1 — not bolted on later       │
-│  Caching           │  Logical partitions, never one flat Redis pool   │
-│  Rate Limiting     │  Sliding window, IP aware, proxy spoofing safe   │
+│  Caching           │  Key-prefixed workloads, DB index per workload   │
+│  Rate Limiting     │  Sliding window, IP aware, proxy-spoof safe      │
 │  Security          │  Token blacklisting, OAuth2, env separated       │
-│  Observability     │  If you can't measure it, you can't fix it       │
 │  Leadership        │  Own the site end-to-end, review the team's code│
 └────────────────────┴─────────────────────────────────────────────────┘
 ```
@@ -515,7 +521,7 @@ class CurrentFocus:
 
     philosophy = "Every system I build must survive production."
 
-    open_to    = "Backend engineering, technical leadership & AI systems roles — remote or Pakistan-based."
+    open_to    = "Backend engineering, technical leadership & AI systems roles — remote, worldwide."
 ```
 
 <br/>
@@ -533,20 +539,20 @@ class CurrentFocus:
 
 <br/>
 
-> 📝 **Why I Use Isolated Redis Partitions Instead of One Flat Pool**
-> *How GazaBridge separates task brokering, API caching, rate limiting, and token blacklisting into isolated logical DBs — and why mixing them is a hidden reliability risk.*
+> 📝 **[Keeping Redis Workloads Separate: Key Prefixes First, DB Indexes When You Can](articles/redis-workload-separation.md)**
+> *How GazaBridge separates the Celery broker, API cache, auth tokens and rate limiter, and why the defaults are all DB 0.*
 
-> 📝 **Building a Sliding-Window Rate Limiter From Scratch in Django**
-> *The custom GlobalRateLimitMiddleware: trusted proxy detection, IP spoofing prevention, Redis-backed counters, and why DRF's built in throttling wasn't enough.*
+> 📝 **[A Sliding-Window Rate Limiter in Django Middleware](articles/sliding-window-rate-limiter.md)**
+> *Weighted two-bucket counting, one Redis round trip, trusted-proxy IP handling, and failing open.*
 
-> 📝 **FIFO Inventory Costing: Making an Accounting Ledger Actually Correct**
-> *How AlphaPK's FIFOLedger consumes purchase batches in order and snapshots COGS at invoice confirmation — and what breaks if you get this wrong.*
+> 📝 **[FIFO Inventory Costing That Stays Correct After Returns](articles/fifo-inventory-costing.md)**
+> *How AlphaPK consumes purchase batches oldest-first under row locks, and reverses returns with append-only ledger entries.*
 
-> 📝 **How I Structure Celery Pipelines That Don't Break Under Load**
-> *Task routing, retry strategies, result backends, and failure isolation in production async systems.*
+> 📝 **[Chained Celery Tasks Without a Scheduler](articles/celery-pipelines-pathweaver.md)**
+> *PathWeaver's scrape → analyze → email pipeline, 24-hour guards inside tasks, and handling LLM rate limits.*
 
-> 📝 **Multi-Tenancy at the Database Level: Row-Level vs Schema-Level Isolation**
-> *When to use which — and why getting it wrong costs you a full rewrite six months later.*
+> 📝 **[One-Time Refresh Tokens and a Fail-Closed Blacklist with Redis](articles/one-time-refresh-tokens-fail-closed.md)**
+> *The GazaBridge auth design: rotation, TTL-bound blacklisting, and why a Redis outage rejects requests.*
 
 <br/>
 
