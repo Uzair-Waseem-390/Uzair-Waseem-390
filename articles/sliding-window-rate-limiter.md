@@ -63,6 +63,15 @@ The forwarded header is only honored when the direct connection comes from a pro
 - **Unexpected error in the middleware:** also logged and skipped, never raised.
 - **Over the limit:** `429` with `{"detail": "Too many requests."}`.
 
-## Status and a lesson
+## A bug I found while writing this
 
-The middleware is implemented and sits in `backend/middleware.py`, but in `settings.MIDDLEWARE` it is currently commented out. There is also an ordering subtlety. JWT authentication happens inside DRF views, so a middleware that runs before them sees every request as anonymous. To get real per-user limits, the middleware has to resolve the JWT user itself or run after authentication. I'm documenting this rather than hiding it, because "implemented" and "enforced" are different claims.
+The first version keyed clients with `request.user.is_authenticated`. But DRF authenticates JWTs inside the view, after middleware has run, so `request.user` was always anonymous there. Every request would have been counted per IP at the anonymous limit, and the 100-per-minute user tier would never have applied. (The middleware was also commented out in settings, so nothing was enforced at all.)
+
+The fix: the middleware validates the Bearer token itself with the same authentication class DRF uses, which checks signature, expiry and the logout blacklist, and reads the user id claim. That needs no database query. An invalid, expired or revoked token falls back to the anonymous, per-IP tier.
+
+Two smaller fixes came from writing tests with an in-memory fake Redis:
+
+- `pipeline()` was created outside the `try`, so a Redis outage escaped the counter instead of failing open. It's inside the `try` now.
+- The limiter is switched off while running the Django test suite (so 140+ tests aren't throttled), and it has its own tests that switch it back on: tier limits, previous-window weighting, spoofed `X-Forwarded-For`, revoked tokens, `Retry-After`, and Redis failure.
+
+**Lesson:** "implemented" and "enforced" are different claims. Only a test that sends real-looking requests through the middleware tells you which one you have.

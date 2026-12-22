@@ -136,10 +136,10 @@ As Technical Team Lead at **GazaBridge**, I've grown beyond writing backend code
 
 **Architecture highlights:**
 - 💬 **Real time WebSocket chat** (group + 1:1) via **Django Channels** + `channels_redis`
-- 🔑 **Google OAuth2** login alongside a custom JWT scheme with **one-time Redis refresh-token rotation and a fail-closed blacklist** ([article](articles/one-time-refresh-tokens-fail-closed.md))
-- 🗂️ **Redis workload separation** — broker · API cache · auth tokens · rate limiter, split by key prefix with a configurable DB index per workload ([article](articles/redis-workload-separation.md))
+- 🔑 **Google OAuth2** login alongside a custom JWT scheme with **one-time Redis refresh-token rotation and a fail-closed blacklist** ([article](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/one-time-refresh-tokens-fail-closed.md))
+- 🗂️ **Redis workload separation** — broker · API cache · auth tokens · rate limiter, split by key prefix with a configurable DB index per workload ([article](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/redis-workload-separation.md))
 - ⚡ **Celery** async pipeline — email flows without blocking the request cycle
-- 🛡️ Custom **sliding-window rate limiter** middleware with trusted-proxy handling ([article](articles/sliding-window-rate-limiter.md))
+- 🛡️ Custom **sliding-window rate limiter** middleware with trusted-proxy handling ([article](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/sliding-window-rate-limiter.md))
 - 🔒 **IP spoofing prevention** — trusted proxy validation via `X Forwarded For`
 - 🐘 **Supabase PostgreSQL** via PgBouncer connection pooler (port 6543)
 - 📖 Auto generated **OpenAPI 3.0** docs via `drf spectacular`
@@ -205,7 +205,7 @@ backend/
 - 🧾 **WeasyPrint generated PDF invoices** with auto bill numbering (`BILL-2026-0001`)
 - 💳 **JazzCash / Easypaisa** local payment method support
 - ♻️ Soft delete + full audit trail (`created_by` / `updated_by` / `deleted_by`) via a shared `AuditMixin`
-- ✅ **500+ automated tests** and a **GitHub Actions** pipeline that runs them on PostgreSQL ([![CI](https://github.com/Uzair-Waseem-390/AlphaPK/actions/workflows/ci.yml/badge.svg)](https://github.com/Uzair-Waseem-390/AlphaPK/actions)) — see the [FIFO article](articles/fifo-inventory-costing.md)
+- ✅ **500+ automated tests** and a **GitHub Actions** pipeline that runs them on PostgreSQL ([![CI](https://github.com/Uzair-Waseem-390/AlphaPK/actions/workflows/ci.yml/badge.svg)](https://github.com/Uzair-Waseem-390/AlphaPK/actions)) — see the [FIFO article](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/fifo-inventory-costing.md)
 - 🧩 **19 Django apps**, including: users · purchases · rates · billing · cash_flow · ledger · reports · data_entry
 
 </td>
@@ -329,7 +329,7 @@ Filtered Job Feed + Email
 
 - Async pipeline via **Celery + Redis**
 - Resume parsing + job match scoring
-- Chained scrape → analyze → email tasks with 24h run guards (no Beat needed) — [article](articles/celery-pipelines-pathweaver.md)
+- Chained scrape → analyze → email tasks with 24h run guards (no Beat needed) — [article](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/celery-pipelines-pathweaver.md)
 - SaaS ready architecture
 
 **Stack:** `Django` · `React` · `Celery` · `Redis` · `PostgreSQL` · `AI`
@@ -539,20 +539,40 @@ class CurrentFocus:
 
 <br/>
 
-> 📝 **[Keeping Redis Workloads Separate: Key Prefixes First, DB Indexes When You Can](articles/redis-workload-separation.md)**
-> *How GazaBridge separates the Celery broker, API cache, auth tokens and rate limiter, and why the defaults are all DB 0.*
+### 📝 [Keeping Redis Workloads Separate: Key Prefixes First, DB Indexes When You Can](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/redis-workload-separation.md)
 
-> 📝 **[A Sliding-Window Rate Limiter in Django Middleware](articles/sliding-window-rate-limiter.md)**
-> *Weighted two-bucket counting, one Redis round trip, trusted-proxy IP handling, and failing open.*
+How GazaBridge separates the Celery broker, API cache, auth tokens and rate limiter, and why the defaults are all DB 0.
 
-> 📝 **[FIFO Inventory Costing That Stays Correct After Returns](articles/fifo-inventory-costing.md)**
-> *How AlphaPK consumes purchase batches oldest-first under row locks, and reverses returns with append-only ledger entries.*
+[Read the article →](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/redis-workload-separation.md)
 
-> 📝 **[Chained Celery Tasks Without a Scheduler](articles/celery-pipelines-pathweaver.md)**
-> *PathWeaver's scrape → analyze → email pipeline, 24-hour guards inside tasks, and handling LLM rate limits.*
 
-> 📝 **[One-Time Refresh Tokens and a Fail-Closed Blacklist with Redis](articles/one-time-refresh-tokens-fail-closed.md)**
-> *The GazaBridge auth design: rotation, TTL-bound blacklisting, and why a Redis outage rejects requests.*
+### 📝 [A Sliding-Window Rate Limiter in Django Middleware](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/sliding-window-rate-limiter.md)
+
+Weighted two-bucket counting, one Redis round trip, trusted-proxy IP handling, and failing open.
+
+[Read the article →](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/sliding-window-rate-limiter.md)
+
+
+### 📝 [FIFO Inventory Costing That Stays Correct After Returns](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/fifo-inventory-costing.md)
+
+How AlphaPK consumes purchase batches oldest-first under row locks, and reverses returns with append-only ledger entries.
+
+[Read the article →](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/fifo-inventory-costing.md)
+
+
+### 📝 [Chained Celery Tasks Without a Scheduler](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/celery-pipelines-pathweaver.md)
+
+PathWeaver's scrape → analyze → email pipeline, 24-hour guards inside tasks, and handling LLM rate limits.
+
+[Read the article →](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/celery-pipelines-pathweaver.md)
+
+
+### 📝 [One-Time Refresh Tokens and a Fail-Closed Blacklist with Redis](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/one-time-refresh-tokens-fail-closed.md)
+
+The GazaBridge auth design: rotation, TTL-bound blacklisting, and why a Redis outage rejects requests.
+
+[Read the article →](https://github.com/Uzair-Waseem-390/Uzair-Waseem-390/blob/main/articles/one-time-refresh-tokens-fail-closed.md)
+
 
 <br/>
 
